@@ -137,6 +137,9 @@ npm run dev:session # The app on localhost:3000, signed in: open the "Sign in" U
                     # command reaches production except the worker and 03 §4.2's release step
                     # (#48). ⚠️ drizzle-kit reads the root .env by itself, so `npm run db:migrate`
                     # migrates whatever that file names
+npm run verify -- up # dev:session made scriptable for checking a change: same guard and fixtures, its
+                    # own PGlite in .verify/, port 3101, then `drive <path>` keeps screenshots, ARIA
+                    # snapshots and errors in .verify/evidence/ (.claude/skills/verify-kioku/SKILL.md)
 cd worker && uv run pytest   # worker/tests/README.md carries how many need Docker (ADR 0038)
 cd worker && uv run --env-file .env python .   # the worker
 # ⚠️ --env-file is not optional: the worker has NO dotenv loader (it reads
