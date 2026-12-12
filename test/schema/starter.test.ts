@@ -211,13 +211,26 @@ describe('refreshing from a newer bundle', () => {
       .map(word => ({ ...word, level: 'N4', meaning, meanings: [meaning] })),
   })
 
+  // The committed bundle, cut to one word: what the loader does to a row
+  // depends on that row and the bundle's version, never on the other 8,272.
+  // ⚠️ Reloading all of it costs about 600 ms here and four times that on CI,
+  // and this block used to do it twice in one test, which timed out at 5 s
+  // twice on 2026-12-12 (PR #95, PR #96).
+  const only = (term: string): StarterBundle => ({
+    ...bundle,
+    words: bundle.words.filter(word => word.term === term),
+  })
+
+  // Only 会う is touched in this block, so only 会う is put back.
   async function restore() {
-    await client.exec('DELETE FROM note_field_provenance; DELETE FROM note_meaning;')
+    const id = await noteOf('会う', 'あう')
+    await client.query('DELETE FROM note_field_provenance WHERE note_id = $1', [id])
+    await client.query('DELETE FROM note_meaning WHERE note_id = $1', [id])
     await client.query(
       `UPDATE note SET fields = jsonb_set(fields, '{meaning}', to_jsonb($2::text)) WHERE id = $1`,
-      [await noteOf('会う', 'あう'), bundle.words.find(word => word.term === '会う')!.meaning],
+      [id, bundle.words.find(word => word.term === '会う')!.meaning],
     )
-    await loadStarterSet(client, bundle)
+    await loadStarterSet(client, only('会う'))
   }
 
   it('brings a word nobody has started up to the current entry, and says which version', async () => {
@@ -287,7 +300,7 @@ describe('refreshing from a newer bundle', () => {
       [id],
     )
 
-    await loadStarterSet(client, bundle)
+    await loadStarterSet(client, only('会う'))
 
     expect((await one<{ meanings: string[] }>('SELECT meanings FROM note_meaning WHERE note_id = $1', [id])).meanings)
       .toEqual(['see'])
