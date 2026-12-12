@@ -71,7 +71,7 @@ export function movement(before: Stage | null, after: Stage): string {
 /**
  * When the word is back — *back tomorrow*, *back in 5 days*, *back in 3 weeks*.
  *
- * ⚠️ **Calendar days between two local midnights**, for `shared/review/next-due.ts`'s
+ * ⚠️ **Calendar days between two local midnights**, for `shared/time/next-due.ts`'s
  * reason: the reader reads a date, and a rounded difference in milliseconds is
  * wrong twice a year.
  */

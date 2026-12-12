@@ -64,7 +64,7 @@ it.~~ ⚠️ **#38 was re-scoped and built 2026-09-24** (ADR 0073): the worker's
 stopped answering without saying so. **The evidence it was filed on was wrong — macOS sleep — and the
 ticket was right anyway**, because an idle `serve` issues no statements and so cannot notice a
 half-open socket. ⚠️ **One link is unmeasured and ADR 0073 §4 names it rather than rounding it up.**
-~~**Nothing is `needs-triage` and the frontier is empty**~~ ⚠️ **Since 2026-10-10 the frontier is the direction change, #69–#74, and #68, #70, #69, #71 and #72 are built** (⚠️ **#72 on 2026-10-15, ADR 0079**: the placement test is a third *mode* at `/placement`, the level card is the estimate, and migration `0015` is additive and applied nowhere but a test database) (⚠️ **#69 on 2026-10-14, ADR 0077**: one active *category* feeds new words, `/categories` is a fifth *place*, and migration `0014` is additive and applied nowhere but a test database) (⚠️ **#70 on 2026-10-12, ADR 0076**: new words are taught in a lesson of five, *Review* asks the meaning then the reading and asks a miss again before grading it Forgot, the brake's numbers are the reader's on `/settings`, and migration `0013` ~~is applied nowhere but a test database~~ is on production since 2026-10-14) (`docs/00-status.md` § Next: **the corpus started again under `subject_id` `jlpt-vocab-2`, every screen read goes through `server/utils/subject.ts`, and ~~none of it is on production yet~~ ⚠️ **it is on production since 2026-10-14**, `0011` to `0013` applied and the starter set loaded**). ⚠️ This said *since 2026-09-28 the frontier is the first deployment* until then (ADR 0022 § Amended 2026-09-28): #45–#48, confirmed by Yuta the same day and `ready-for-agent`, with the human-only steps still his (`docs/00-status.md` § Next; ⚠️ drafted `needs-triage` until then). ⚠️ **#45 is done: the app is live at `https://kioku-pink.vercel.app`** (Vercel project `kioku`, `sin1`, production `main`, previews off), and Neon is production. Its values are Vercel *sensitive* and Production-only; ADR 0022 § Observed on the first deployment has the readings. N2 and N1 are Yuta's call at ~$0.002 a word.
+~~**Nothing is `needs-triage` and the frontier is empty**~~ ⚠️ **Since 2026-10-10 the frontier is the direction change, #69–#74, and #68, #70, #69, #71 and #72 are built** (⚠️ **#72 on 2026-10-15, ADR 0079**: the placement test is a third *mode* at `/placement`, the level card is the estimate, and migration `0015` is additive and ~~applied nowhere but a test database~~ on production since 2026-10-15) (⚠️ **#69 on 2026-10-14, ADR 0077**: one active *category* feeds new words, `/categories` is a fifth *place*, and migration `0014` is additive and ~~applied nowhere but a test database~~ on production since 2026-10-15) (⚠️ **#70 on 2026-10-12, ADR 0076**: new words are taught in a lesson of five, *Review* asks the meaning then the reading and asks a miss again before grading it Forgot, the brake's numbers are the reader's on `/settings`, and migration `0013` ~~is applied nowhere but a test database~~ is on production since 2026-10-14) (`docs/00-status.md` § Next: **the corpus started again under `subject_id` `jlpt-vocab-2`, every screen read goes through `server/utils/subject.ts`, and ~~none of it is on production yet~~ ⚠️ **it is on production since 2026-10-14**, `0011` to `0013` applied and the starter set loaded**). ⚠️ This said *since 2026-09-28 the frontier is the first deployment* until then (ADR 0022 § Amended 2026-09-28): #45–#48, confirmed by Yuta the same day and `ready-for-agent`, with the human-only steps still his (`docs/00-status.md` § Next; ⚠️ drafted `needs-triage` until then). ⚠️ **#45 is done: the app is live at `https://kioku-pink.vercel.app`** (Vercel project `kioku`, `sin1`, production `main`, previews off), and Neon is production. Its values are Vercel *sensitive* and Production-only; ADR 0022 § Observed on the first deployment has the readings. N2 and N1 are Yuta's call at ~$0.002 a word.
 ~~The frontier is empty~~: [#25](https://github.com/yutaasakura96/kioku/issues/25), AI-seeded lists, was
 built 2026-09-21 from ADR 0070 (⚠️ it was the frontier from its triage earlier that day; empty before that, and #26 was closed the same day).
 ⚠️ **`0007` is applied to Neon (2026-09-21); ~~the first live seed request spends on Yuta's key and is his call~~ — it ran 2026-09-22 (tech, N3, 10 words, $0.0013, all ten minted).** Before that, [#30](https://github.com/yutaasakura96/kioku/issues/30), the kanji-reading retry, was built
@@ -137,6 +137,9 @@ npm run dev:session # The app on localhost:3000, signed in: open the "Sign in" U
                     # command reaches production except the worker and 03 §4.2's release step
                     # (#48). ⚠️ drizzle-kit reads the root .env by itself, so `npm run db:migrate`
                     # migrates whatever that file names
+npm run verify -- up # dev:session made scriptable for checking a change: same guard and fixtures, its
+                    # own PGlite in .verify/, port 3101, then `drive <path>` keeps screenshots, ARIA
+                    # snapshots and errors in .verify/evidence/ (.claude/skills/verify-kioku/SKILL.md)
 cd worker && uv run pytest   # worker/tests/README.md carries how many need Docker (ADR 0038)
 cd worker && uv run --env-file .env python .   # the worker
 # ⚠️ --env-file is not optional: the worker has NO dotenv loader (it reads
@@ -315,6 +318,16 @@ See [`docs/agents/domain.md`](docs/agents/domain.md).
 `03` §6). Its roles are flags on each field, its ordered sets are lists, its stage keys are also
 Python module names, and TypeScript's derived types are `string` because a JSON import arrives
 widened. `subjects/README.md` is the short version; `docs/00-status.md` § Carrying has the traps.
+
+## What enforces each rule
+
+Kept by `correct`: when a correction repeats, add it here and enforce it at the highest level that
+holds; drop a row once its mistake cannot happen. Rules with no row are enforced by review.
+
+| Rule | Enforced by |
+| --- | --- |
+| A date becomes text only in `shared/time/`, naming its zone | `npm run check:dates`, run by the unit tier (`test/unit/date-formatting.test.ts`) |
+| `review_log` cannot be lost | `RESTRICT` in `04` §9, a trigger, and a test (`11` §5), as § Related says |
 
 ## Related, but separate
 

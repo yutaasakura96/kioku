@@ -44,3 +44,7 @@ __pycache__/
 
 # The worker's JMdict download and its index (`worker/dictionary.py`). Never committed.
 worker/.cache/
+
+# `npm run verify` state: its own PGlite database, the server pid and log, a fixture session,
+# and evidence (screenshots, ARIA snapshots, reports). Local fixtures only.
+.verify/

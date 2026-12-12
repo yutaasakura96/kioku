@@ -223,7 +223,8 @@ const teachingIndex = computed(() => quiz.value?.teaching ?? 0)
 const teaching = computed(() => positions.value[teachingIndex.value] ?? null)
 const lastTaught = computed(() => teachingIndex.value >= positions.value.length - 1)
 
-const lines = computed(() => (offer.value ? startLines(offer.value) : null))
+// The browser's zone, which is the reader's: `/review` runs only in the browser.
+const lines = computed(() => (offer.value ? startLines(offer.value, new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone) : null))
 const brakeLine = computed(() => (offer.value ? brakeSentence(offer.value, offer.value.limits) : null))
 
 const quizFoot = computed(() => {
