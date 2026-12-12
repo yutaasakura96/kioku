@@ -79,7 +79,8 @@ function noteFor(position: ReviewPosition): string {
   return `${movement(position.stage ?? null, outcome.stage)} · ${backIn(new Date(outcome.due))}`
 }
 
-const next = computed(() => (props.offer ? whatNext(props.offer) : null))
+// The browser's zone, which is the reader's: the summary is part of `/review`.
+const next = computed(() => (props.offer ? whatNext(props.offer, new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone) : null))
 
 const nextBody = computed(() => {
   const learned = props.kind === 'lesson' && summary.value.total > 0
