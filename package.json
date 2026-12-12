@@ -21,6 +21,7 @@
     "test:nuxt": "vitest run --project nuxt",
     "test:e2e": "vitest run --project e2e",
     "dev:session": "node scripts/dev-session.ts",
+    "verify": "node scripts/verify.ts",
     "starter:build": "cd worker && uv run python starter.py",
     "starter:load": "node scripts/starter-load.ts"
   },
