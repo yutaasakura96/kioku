@@ -163,13 +163,36 @@ migration. The frontier is #72.
 and `0015_placement` are applied to Neon, and `develop` at `1ce644c` is merged into `main` and
 deployed. **Still Yuta's**: the signed-in look at the live site.
 
-**Updated:** 2026-10-15 (⚠️ this said 2026-10-12 until the release, 2026-10-10 until #70, 2026-09-30 until #68, and 2026-09-22 while § Done ran to 2026-09-25)
+⚠️ **2026-12-12: Home's *Next reviews* line in the reader's zone is on production** (§ Done),
+with `npm run verify` and the date-formatter check. No migration; `develop` at `5c5d96d` is merged
+into `main` and deployed. **Still Yuta's**: the signed-in look at Home after a lesson.
+
+**Updated:** 2026-12-12 (⚠️ this said 2026-10-15 until this release, 2026-10-12 until the release before it, 2026-10-10 until #70, 2026-09-30 until #68, and 2026-09-22 while § Done ran to 2026-09-25)
 
 Read `AGENTS.md` first, then this.
 
 ## Done
 
-**2026-10-15, latest — the release of #69, #71 and #72: `develop` at `1ce644c` into `main`**
+**2026-12-12, latest — the release of the Home zone fix: `develop` at `5c5d96d` into `main`**
+([PR #95](https://github.com/yutaasakura96/kioku/pull/95), merge commit `6c6d4f6`). Yuta's go-ahead
+the same day. It carries Home's *Next reviews* line in the reader's zone and `npm run check:dates`
+([PR #94](https://github.com/yutaasakura96/kioku/pull/94), `06` 2026-12-12), `npm run verify`
+([PR #93](https://github.com/yutaasakura96/kioku/pull/93), local development only), the treehouse
+config's removal ([PR #92](https://github.com/yutaasakura96/kioku/pull/92)) and the record of the
+2026-10-15 release.
+- **No migration**: `server/db/migrations/` was identical on `main` and `develop`, sixteen files each,
+  so `03` §4.2's steps 2 to 4 had nothing to apply, and no starter data was carried.
+- ⚠️ **Steps 1 and 5 were not run**: production's `drizzle.__drizzle_migrations` was not read, at
+  Yuta's call, for a release with no migration. The 2026-10-15 release left it at sixteen rows.
+- **CI**: the pull request's first run timed out on one schema test
+  (`test/schema/starter.test.ts:282`, 5,000 ms) and passed on the re-run; the push run on the same
+  commit passed. Nothing in the release touches that test's code.
+- **Deployed and answering signed out**: Vercel's Production deployment succeeded, and `/` and
+  `/stats` answer `302` to the door.
+- ⚠️ **Not done, and Yuta's**: the signed-in look at Home after a lesson, where *Next reviews* should
+  read the reader's own clock.
+
+**2026-10-15 — the release of #69, #71 and #72: `develop` at `1ce644c` into `main`**
 ([PR #86](https://github.com/yutaasakura96/kioku/pull/86), merge commit `ef2dc3d`). Yuta's go-ahead
 the same day. `03` §4.2's procedure, from a clean clone of `1ce644c` with no root `.env`, as on
 2026-10-14:
