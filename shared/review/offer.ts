@@ -17,7 +17,7 @@
 import { brakeState } from './brake'
 import type { BrakeReading } from './brake'
 import type { StudyLimits } from './limits'
-import { nextDueLabel } from './next-due'
+import { nextDueLabel } from '../time/next-due'
 import type { SessionKind } from './snapshot'
 
 export interface StudyOffer extends BrakeReading {
@@ -54,8 +54,8 @@ const words = (count: number, one: string, many: string) => `${count} ${count ==
  * middle of a sentence, so *Today* and *Tomorrow* are lowered; a weekday keeps
  * its own.
  */
-function nextReviews(offer: StudyOffer, now: Date): string {
-  const label = offer.nextDue ? nextDueLabel(new Date(offer.nextDue), now) : null
+function nextReviews(offer: StudyOffer, now: Date, zone: string | null | undefined): string {
+  const label = offer.nextDue ? nextDueLabel(new Date(offer.nextDue), now, zone) : null
 
   return label ? `Next reviews ${label.replace(/^(Today|Tomorrow)/, day => day.toLowerCase())}.` : ''
 }
@@ -90,7 +90,7 @@ export function noLessonLine(offer: StudyOffer): string {
 }
 
 /** The screen before a run: what is waiting, as the prototype's Home says it. */
-export function startLines(offer: StudyOffer, now: Date = new Date()): StartLines {
+export function startLines(offer: StudyOffer, now: Date, zone: string | null | undefined): StartLines {
   const due = offer.dueCount
   const lesson = offer.lesson
 
@@ -108,12 +108,12 @@ export function startLines(offer: StudyOffer, now: Date = new Date()): StartLine
     // Nothing scheduled yet is the first visit: the prototype's day one.
     return offer.nextDue === null
       ? { statement: `Start with your first ${words(lesson, 'word', 'words')}.`, body: 'A short lesson, then a quiz on the same words.' }
-      : { statement: `Reviews are done. ${words(lesson, 'new word is', 'new words are')} ready.`, body: nextReviews(offer, now) }
+      : { statement: `Reviews are done. ${words(lesson, 'new word is', 'new words are')} ready.`, body: nextReviews(offer, now, zone) }
   }
 
   return {
     statement: 'All done for now.',
-    body: [nextReviews(offer, now), noLessonLine(offer)].filter(line => line !== '').join(' '),
+    body: [nextReviews(offer, now, zone), noLessonLine(offer)].filter(line => line !== '').join(' '),
   }
 }
 
@@ -127,7 +127,7 @@ export interface NextStep {
  * The summary's *What next* (prototype `vSummary`): reviews still waiting come
  * first, then a lesson, then nothing.
  */
-export function whatNext(offer: StudyOffer, now: Date = new Date()): NextStep {
+export function whatNext(offer: StudyOffer, now: Date, zone: string | null | undefined): NextStep {
   if (offer.dueCount > 0) {
     return {
       body: `${words(offer.dueCount, 'review is', 'reviews are')} still waiting.`,
@@ -135,7 +135,7 @@ export function whatNext(offer: StudyOffer, now: Date = new Date()): NextStep {
     }
   }
 
-  const next = nextReviews(offer, now)
+  const next = nextReviews(offer, now, zone)
 
   if (offer.lesson > 0) {
     return {

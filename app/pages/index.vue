@@ -36,7 +36,9 @@ import { ESTIMATE_WINDOW_DAYS, PROVED_MIN_WORDS, PROVED_RIGHT_SHARE } from '#sha
 const home = await useHome()
 
 const now = new Date()
-const lines = home && !home.firstVisit ? startLines(home.offer, now) : null
+// The reader's zone, not the server's: Home is drawn on the server (`shared/time/next-due.ts`).
+const zone = await useReaderZone()
+const lines = home && !home.firstVisit ? startLines(home.offer, now, zone) : null
 
 const offer = home?.offer
 const due = offer?.dueCount ?? 0

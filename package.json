@@ -23,7 +23,8 @@
     "dev:session": "node scripts/dev-session.ts",
     "verify": "node scripts/verify.ts",
     "starter:build": "cd worker && uv run python starter.py",
-    "starter:load": "node scripts/starter-load.ts"
+    "starter:load": "node scripts/starter-load.ts",
+    "check:dates": "node scripts/check-date-formatting.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

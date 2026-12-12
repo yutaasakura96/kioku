@@ -319,6 +319,16 @@ See [`docs/agents/domain.md`](docs/agents/domain.md).
 Python module names, and TypeScript's derived types are `string` because a JSON import arrives
 widened. `subjects/README.md` is the short version; `docs/00-status.md` § Carrying has the traps.
 
+## What enforces each rule
+
+Kept by `correct`: when a correction repeats, add it here and enforce it at the highest level that
+holds; drop a row once its mistake cannot happen. Rules with no row are enforced by review.
+
+| Rule | Enforced by |
+| --- | --- |
+| A date becomes text only in `shared/time/`, naming its zone | `npm run check:dates`, run by the unit tier (`test/unit/date-formatting.test.ts`) |
+| `review_log` cannot be lost | `RESTRICT` in `04` §9, a trigger, and a test (`11` §5), as § Related says |
+
 ## Related, but separate
 
 `lfca-lab` (the LFCA exam simulator) is a different mid-build project that shares no code with
