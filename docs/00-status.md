@@ -3625,7 +3625,9 @@ Nothing.
   by #21**: `/stats` reads `readerZone`, the zone the newest *session* stored. ⚠️ **Since #60
   (2026-09-30) `/sources` and `/sources/:id` read the same zone**, through `useReaderZone()` and
   `shared/time/submitted-at.ts`: a date formatted on a *place* names that zone, never the runtime's,
-  because Vercel renders in UTC. ⚠️ **What is still
+  because Vercel renders in UTC. ⚠️ **Since 2026-12-12 Home's *Next reviews* line does too** (it read UTC
+  from #71 until then), and `npm run check:dates` refuses a date formatter outside `shared/time/`
+  (`06`, 2026-12-12). ⚠️ **What is still
   true: a reader who has never composed a run from a client that sent a zone is in UTC**, and so is
   every run composed before #21 — `zone` is null on all of them. The warning about `Accept-Language`
   and `<script>` stands.

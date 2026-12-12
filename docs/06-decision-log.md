@@ -1725,6 +1725,34 @@ redirect. No migration.
 #72. [ADR 0079](adr/0079-a-level-is-proved-and-placement-is-checked.md) owns the estimate,
 placement and spot-check rules.
 
+### [2026-12-12] A date becomes text only in `shared/time/`, naming its zone
+Found by reading this repository's own fixes (agentic-setup's `correct` skill): a mistake counts once
+it has happened twice. **A date formatted with no zone on a *place*** reads the server's clock, UTC on
+Vercel: `/stats` until #21, and `/sources`' submission times until #61 (a zone-less
+`Intl.DateTimeFormat` in `app/composables/usePlace.ts`). Each was fixed where it was found. The third
+was live: **Home's "Next reviews" line**, drawn on the server since #71, told a reader in Tokyo at
+22:00 with a *card* due at 08:40 *Next reviews today, 11:40 PM*.
+
+- **Decision:** `nextDueLabel` moves to `shared/time/next-due.ts` and takes the zone as an argument, as
+  `formatSubmittedAt` does, comparing calendar days in that zone. Home passes `useReaderZone()`;
+  `/review` and its summary, which run only in the browser, pass the browser's zone. `npm run
+  check:dates` (`scripts/check-date-formatting.ts`, run by the unit tier through
+  `test/unit/date-formatting.test.ts`) refuses `toLocaleDateString`, `toLocaleTimeString` and
+  `new Intl.DateTimeFormat(` outside `shared/time/`.
+- **Alternatives considered:** a lint rule (the repository has no linter, and a unit test runs in CI
+  already); refusing every zone-less call only on server-rendered files (which files render on the
+  server is a route rule, not something a file says).
+- **Reason:** the fix was in the formatter's callers twice and the third caller repeated it; one
+  directory that must name a zone makes the next caller fail instead.
+- **Verified:** the check fails on the tree before #61 (`usePlace.ts:36`, and `next-due.ts:28` and
+  `:37`, the Home defect); `test/unit/review-next-due.test.ts`'s new case fails on the old
+  `nextDueLabel` with the process in UTC (`'Today, 11:40 PM'`) and passes now; the offer and
+  next-due tests pass in Asia/Tokyo, UTC and America/New_York; `npm run typecheck` and the unit tier
+  (938) pass; Home's dashboard renders with no errors on a dev server run in UTC
+  (`TZ=UTC npm run verify -- up`).
+- **Revisit if:** a formatter is needed for a duration or a relative time, which names no zone; give
+  it its own file in `shared/time/`.
+
 ## Adding an entry
 
 Write the ADR first — that is where the argument lives — then add a line here. Keep the format:
